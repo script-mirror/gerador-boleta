@@ -1,0 +1,3 @@
+- Atualizar database e reajuste apartir de A+1 para IPCA com DATA BASE 01/05/24
+- campo de condição de pagamento editavel
+- Contrapartes do glorian (autopreencher)
