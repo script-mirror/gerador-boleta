@@ -28,10 +28,10 @@
             getPreco() {
                 var sub = this.getSiglaSubmercado();
                 if (this.boleta.tipo === 'fixo') {
-                    return `<span  class="unidade-negrito">R$ ${this.boleta.preco} / MWh</span>`
+                    return this.boleta.preco ? `<span class="unidade-negrito">  ${parseFloat(this.boleta.preco).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>` : `<span class="unidade-negrito"> - </span>`
                 }
                 else {
-                    return `  <span  class="unidade-negrito">${this.boleta.tipo.toUpperCase()} R$ ${this.boleta.preco} / MWh</span>`
+                    return this.boleta.preco ? `<span class="unidade-negrito">${this.boleta.tipo.toUpperCase()}  ${parseFloat(this.boleta.preco).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>` : `<span class="unidade-negrito">${this.boleta.tipo.toUpperCase()} -</span>`
                 }
             },
 
@@ -351,7 +351,10 @@
                     </tr>
 
                     <tr class="borda-inferior">
-                        <td rowspan="2" class="primeira-coluna">PREÇO:</td>
+                        <td rowspan="2" class="primeira-coluna">PREÇO:
+                            <br>
+                            (R$/MWh)
+                        </td>
                         <td>
                             <span v-html="getPreco"></span>
                         </td>
@@ -549,7 +552,7 @@
                         <label class="visually-hidden">Preço</label>
                         <div class="input-group">
                             <div class="input-group-text">R$</div>
-                            <input type="text" class="form-control" placeholder="Preço" v-model="boleta.preco"
+                            <input type="text" class="form-control" placeholder="Preço" v-model="(boleta.preco)"
                                 @input="validateInput">
                         </div>
                     </div>
@@ -561,14 +564,14 @@
                             <label class="form-check-label" for="inlineRadio1">Fixo</label>
                         </div>
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" value="pld+" v-model='boleta.tipo'
+                            <input class="form-check-input" type="radio" value="pld (+)" v-model='boleta.tipo'
                                 @change="mudancaTipo">
-                            <label class="form-check-label" for="inlineRadio2">PLD+</label>
+                            <label class="form-check-label" for="inlineRadio2">PLD (+)</label>
                         </div>
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" value="pld-" v-model='boleta.tipo'
+                            <input class="form-check-input" type="radio" value="pld (-)" v-model='boleta.tipo'
                                 @change="mudancaTipo">
-                            <label class="form-check-label" for="inlineRadio3">PLD-</label>
+                            <label class="form-check-label" for="inlineRadio3">PLD (-)</label>
                         </div>
                     </div>
                 </div>
