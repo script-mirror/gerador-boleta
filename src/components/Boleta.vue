@@ -28,10 +28,10 @@
             getPreco() {
                 var sub = this.getSiglaSubmercado();
                 if (this.boleta.tipo === 'fixo') {
-                    return this.boleta.preco ? `<span class="unidade-negrito">  ${parseFloat(this.boleta.preco).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>` : `<span class="unidade-negrito"> - </span>`
+                    return this.boleta.preco ? `<span class="unidade-negrito">  ${this.formatPrice(this.boleta.preco)}</span>` : `<span class="unidade-negrito"> - </span>`
                 }
                 else {
-                    return this.boleta.preco ? `<span class="unidade-negrito">${this.boleta.tipo.toUpperCase()}  ${parseFloat(this.boleta.preco).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>` : `<span class="unidade-negrito">${this.boleta.tipo.toUpperCase()} -</span>`
+                    return this.boleta.preco ? `<span class="unidade-negrito">${this.boleta.tipo.toUpperCase()}  ${this.formatPrice(this.boleta.preco)}</span>` : `<span class="unidade-negrito">${this.boleta.tipo.toUpperCase()} -</span>`
                 }
             },
 
@@ -188,7 +188,31 @@
             },
 
             validateInput() {
-                this.boleta.preco = this.boleta.preco.replace(/[^0-9.,]/g, "");
+                // Only allow numbers and at most one comma
+                let value = this.boleta.preco.replace(/[^0-9,]/g, "");
+                
+                // Ensure only one comma exists
+                const commaCount = (value.match(/,/g) || []).length;
+                if (commaCount > 1) {
+                    // Keep only the first comma
+                    const firstCommaIndex = value.indexOf(',');
+                    value = value.substring(0, firstCommaIndex + 1) + 
+                           value.substring(firstCommaIndex + 1).replace(/,/g, '');
+                }
+                
+                this.boleta.preco = value;
+            },
+            
+            validateVolume() {
+                // Remove all non-numeric characters
+                let value = this.boleta.volume.replace(/[^0-9]/g, "");
+                
+                // Format with thousand separators (dots)
+                if (value) {
+                    value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                }
+                
+                this.boleta.volume = value;
             },
 
             mudancaReajuste() {
@@ -270,6 +294,28 @@
                 localStorage.setItem('contratos', JSON.stringify([]));
             },
 
+            formatPrice(price) {
+                if (!price) return '';
+                
+                // If there's no comma, add ,00
+                if (!price.includes(',')) {
+                    return `${price},00`;
+                }
+                
+                // Split by comma to get the integer and decimal parts
+                const [intPart, decPart] = price.split(',');
+                
+                // Format integer part with thousand separators
+                const formattedIntPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                
+                // Ensure decimal part has 2 digits
+                const formattedDecPart = decPart ? 
+                    (decPart.length === 1 ? `${decPart}0` : decPart.substring(0, 2)) : 
+                    '00';
+                
+                return `${formattedIntPart},${formattedDecPart}`;
+            },
+
         },
     }
 </script>
@@ -297,7 +343,7 @@
                         <td class="primeira-coluna">
                             {{ boleta.direcao_raizen }}:
                         </td>
-                        <td>
+                        <td style="font-size: 13px;">
                             {{ boleta.razaoSocialRaizen }}
                         </td>
                     </tr>
@@ -381,7 +427,7 @@
                     </tr>
 
                     <tr class="borda-inferior">
-                        <td rowspan="2" class="primeira-coluna">CONDIÇÃO DE PAGAMENTO:</td>
+                        <td rowspan="2" class="primeira-coluna" style="text-align: start;">CONDIÇÃO DE PAGAMENTO:</td>
                         <td>
                             {{ boleta.condicaoPagamento }}
                         </td>
@@ -405,7 +451,7 @@
                     </tr>
 
                     <tr class="borda-inferior">
-                        <td rowspan="2" class="primeira-coluna">REGISTRO NA CCEE:</td>
+                        <td rowspan="2" class="primeira-coluna" style="text-align: start;">REGISTRO NA CCEE:</td>
                         <td>O registro/ajuste da energia contratada será realizado somente após o pagamento da
                             respectiva Nota Fiscal e conforme as Normas e Procedimentos de Comercialização.</td>
                     </tr>
@@ -578,7 +624,7 @@
 
                 <div class="row mt-1 align-items-center">
                     <div class="col-8  mt-2">
-                        <input type="text" class="form-control" placeholder="Volume" v-model="boleta.volume">
+                        <input type="text" class="form-control" placeholder="Volume" v-model="boleta.volume" @input="validateVolume">
                     </div>
 
                     <div class="col-4  mt-2 radio-opcoes">
@@ -769,11 +815,16 @@
         border-right: none #000000;
     }
 
+    .borda-inferior {
+        text-align: justify;
+    }
+
     .borda-inferior td {
         border-bottom: 1px dotted #000000 !important;
         border-top: none #000000;
         border-left: none #000000;
         border-right: none #000000;
+        text-align: justify;
     }
 
     .header {
