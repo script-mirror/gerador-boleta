@@ -188,13 +188,10 @@
             },
 
             validateInput() {
-                // Only allow numbers and at most one comma
                 let value = this.boleta.preco.replace(/[^0-9,]/g, "");
                 
-                // Ensure only one comma exists
                 const commaCount = (value.match(/,/g) || []).length;
                 if (commaCount > 1) {
-                    // Keep only the first comma
                     const firstCommaIndex = value.indexOf(',');
                     value = value.substring(0, firstCommaIndex + 1) + 
                            value.substring(firstCommaIndex + 1).replace(/,/g, '');
@@ -204,11 +201,27 @@
             },
             
             validateVolume() {
-                // Remove all non-numeric characters
-                let value = this.boleta.volume.replace(/[^0-9]/g, "");
+                // Store raw value without thousand separators for processing
+                const rawValue = this.boleta.volume.replace(/\./g, '');
                 
-                // Format with thousand separators (dots)
-                if (value) {
+                // Only allow numbers and at most one comma
+                let value = rawValue.replace(/[^0-9,]/g, "");
+                
+                const commaCount = (value.match(/,/g) || []).length;
+                if (commaCount > 1) {
+                    const firstCommaIndex = value.indexOf(',');
+                    value = value.substring(0, firstCommaIndex + 1) + 
+                           value.substring(firstCommaIndex + 1).replace(/,/g, '');
+                }
+                
+                // Format the value with thousand separators and limit decimal places
+                if (value.includes(',')) {
+                    const [intPart, decPart] = value.split(',');
+                    const limitedDecPart = decPart.substring(0, 6);
+                    const formattedIntPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                    value = `${formattedIntPart},${limitedDecPart}`;
+                } else {
+                    // If there's no comma, just format the integer part
                     value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
                 }
                 
